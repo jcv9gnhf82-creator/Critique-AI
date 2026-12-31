@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Critique ai" />
+  <meta name="theme-color" content="#000000" />
+  <title>Critique ai</title>
+  <!-- Embedded SVG App Icon: White dotted infinity symbol on a black rounded square -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%23000000'/><g fill='%23ffffff'><circle cx='44' cy='90' r='5'/><circle cx='50' cy='73' r='4.5'/><circle cx='66' cy='66' r='5.5'/><circle cx='80' cy='76' r='4.5'/><circle cx='90' cy='90' r='6'/><circle cx='100' cy='104' r='4.5'/><circle cx='114' cy='114' r='5.5'/><circle cx='130' cy='107' r='4.5'/><circle cx='136' cy='90' r='5'/><circle cx='130' cy='73' r='4.5'/><circle cx='114' cy='66' r='5.5'/><circle cx='100' cy='76' r='4.5'/><circle cx='80' cy='104' r='4.5'/><circle cx='66' cy='114' r='5.5'/><circle cx='50' cy='107' r='4.5'/></g></svg>" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%23000000'/><g fill='%23ffffff'><circle cx='44' cy='90' r='6'/><circle cx='52' cy='72' r='5'/><circle cx='68' cy='65' r='6'/><circle cx='82' cy='77' r='5'/><circle cx='90' cy='90' r='6.5'/><circle cx='98' cy='103' r='5'/><circle cx='112' cy='115' r='6'/><circle cx='128' cy='108' r='5'/><circle cx='136' cy='90' r='6'/><circle cx='128' cy='72' r='5'/><circle cx='112' cy='65' r='6'/><circle cx='98' cy='77' r='5'/><circle cx='82' cy='103' r='5'/><circle cx='68' cy='115' r='6'/><circle cx='52' cy='108' r='5'/></g></svg>" />
+
+  <style>
+    /* Reset & Base */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg: #000000;
+      --surface-1: #141416;
+      --surface-2: #1c1c1e;
+      --surface-3: #242428;
+      --border: #2c2c2e;
+      --text-primary: #ffffff;
+      --text-secondary: #8e8e93;
+      --text-muted: #636366;
+      --red: #ff453a;
+      --green: #30d158;
+      --amber: #f59e0b;
+      --blue: #0a84ff;
+      --purple: #bf5af2;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --nav-height: 64px;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overscroll-behavior-y: none;
+      touch-action: pan-y;
+      min-height: 100vh;
+      width: 100%;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    button {
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* App Shell */
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background-color: var(--bg);
+    }
+
+    /* Page Containers */
+    .page {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding-top: calc(var(--safe-top) + 14px);
+      padding-left: 16px;
+      padding-right: 16px;
+      padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 20px);
+      gap: 14px;
+    }
+
+    /* Shared Buttons */
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+      background-color: var(--surface-3);
+    }
+
+    .primary-pill-btn {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background-color: var(--text-primary);
+      color: #000000;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .primary-pill-btn:active {
+      transform: scale(0.94);
+      opacity: 0.9;
+    }
+
+    /* ============================
+       PAGE 1: HOME (HABIT TRACKER)
+       ============================ */
+    .home-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 4px;
+    }
+
+    .home-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .progress-ring-wrap {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+
+    .progress-ring-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-primary);
+      pointer-events: none;
+    }
+
+    .date-title-group {
+      min-width: 0;
+    }
+
+    .date-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .date-subtitle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 3px;
+    }
+
+    .date-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .xp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fbbf24;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .xp-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--amber);
+    }
+
+    /* Task Sections */
+    .sections-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-section {
+      background-color: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .section-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 15px;
+      background-color: transparent;
+      text-align: left;
+    }
+
+    .section-header-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .section-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .section-chevron {
+      color: var(--text-secondary);
+      transition: transform 0.2s ease;
+    }
+
+    .task-section.collapsed .section-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid rgba(44, 44, 46, 0.7);
+    }
+
+    .task-section.collapsed .task-list {
+      display: none;
+    }
+
+    .task-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 15px;
+      gap: 10px;
+      border-bottom: 1px solid rgba(44, 44, 46, 0.45);
+    }
+
+    .task-row:last-child {
+      border-bottom: none;
+    }
+
+    .task-toggle-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      min-width: 0;
+    }
+
+    .task-checkbox {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #48484a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .task-row.done .task-checkbox {
+      background-color: var(--green);
+      border-color: var(--green);
+      color: #000000;
+    }
+
+    .task-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .task-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 0.15s ease;
+    }
+
+    .task-row.done .task-name {
+      color: var(--text-secondary);
+      text-decoration: line-through;
+    }
+
+    .task-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .task-delete-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background-color: rgba(255, 69, 58, 0.12);
+      color: var(--red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .task-delete-btn:active {
+      transform: scale(0.9);
+      background-color: rgba(255, 69, 58, 0.24);
+    }
+
+    .empty-tasks-msg {
+      padding: 14px 15px;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Dark iOS-style Calendar Widget */
+    .calendar-card {
+      background-color: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      margin-top: auto;
+    }
+
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .calendar-month-label {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--red);
+      text-transform: uppercase;
+    }
+
+    .calendar-year-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-left: 6px;
+    }
+
+    .calendar-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .calendar-nav-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .calendar-nav-btn:active {
+      background-color: var(--surface-3);
+    }
+
+    .calendar-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .calendar-weekday {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .calendar-weekday.weekend {
+      color: var(--text-muted);
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .calendar-day-btn {
+      position: relative;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: background-color 0.12s ease, transform 0.1s ease;
+    }
+
+    .calendar-day-btn.weekend {
+      color: #a1a1a6;
+    }
+
+    .calendar-day-btn.empty {
+      pointer-events: none;
+    }
+
+    .calendar-day-btn.today {
+      color: var(--red);
+    }
+
+    .calendar-day-btn.selected {
+      background-color: var(--red);
+      color: #ffffff !important;
+      font-weight: 700;
+    }
+
+    .calendar-day-btn:not(.empty):active {
+      transform: scale(0.92);
+    }
+
+    .cal-dot {
+      position: absolute;
+      bottom: 4px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background-color: var(--green);
+      pointer-events: none;
+    }
+
+    .cal-dot.note-dot {
+      background-color: var(--text-secondary);
+    }
+
+    .calendar-day-btn.selected .cal-dot {
+      background-color: #ffffff;
+    }
+
+    /* ============================
+       PAGE 2: RANKED (RANK LADDER)
+       ============================ */
+    .subpage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 4px;
+    }
+
+    .subpage-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .xp-summary-card {
+      background: linear-gradient(145deg, #17171a 0%, #111113 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .xp-summary-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .xp-total-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    .xp-total-value {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .xp-total-value span {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--amber);
+    }
+
+    .xp-next-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-align: right;
+    }
+
+    .xp-progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background-color: #242428;
+      overflow: hidden;
+    }
+
+    .xp-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 100%);
+      transition: width 0.35s ease;
+    }
+
+    /* Vertical Rank Ladder */
+    .rank-ladder {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-left: 4px;
+    }
+
+    .rank-ladder-line {
+      position: absolute;
+      left: 34px;
+      top: 28px;
+      bottom: 28px;
+      width: 2px;
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.45) 0%, rgba(44, 44, 46, 0.85) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .rank-card {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background-color: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .rank-card.active {
+      border-color: rgba(245, 158, 11, 0.7);
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.22), inset 0 0 18px rgba(245, 158, 11, 0.06);
+      background: linear-gradient(145deg, #1b1812 0%, #141416 100%);
+    }
+
+    .rank-card.locked {
+      opacity: 0.68;
+    }
+
+    .rank-emblem-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .rank-card.active .rank-emblem-box {
+      border-color: rgba(245, 158, 11, 0.45);
+      background-color: #1f1b14;
+    }
+
+    .rank-details {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .rank-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .rank-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .rank-current-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: #fbbf24;
+    }
+
+    .rank-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .rank-xp-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #d1d1d6;
+    }
+
+    .rank-xp-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .rank-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+      letter-spacing: 0.02em;
+    }
+
+    .rank-badge.active {
+      background-color: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .rank-badge.cleared {
+      background-color: rgba(48, 209, 88, 0.14);
+      color: var(--green);
+      border: 1px solid rgba(48, 209, 88, 0.35);
+    }
+
+    .rank-badge.locked {
+      background-color: var(--surface-2);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    /* ============================
+       PAGE 3: NOTES
+       ============================ */
+    .notes-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .notes-title-group {
+      min-width: 0;
+    }
+
+    .notes-subtitle {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .saved-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: rgba(48, 209, 88, 0.14);
+      border: 1px solid rgba(48, 209, 88, 0.35);
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .notes-editor-card {
+      background-color: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      min-height: 220px;
+      flex: 1;
+    }
+
+    .notes-textarea {
+      width: 100%;
+      flex: 1;
+      min-height: 192px;
+      background-color: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 16px; /* Prevents iOS auto-zoom on focus */
+      line-height: 1.5;
+      resize: none;
+      outline: none;
+    }
+
+    .notes-textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* Side-by-side 2-column selector cards */
+    .notes-mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .mode-card {
+      background-color: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      width: 100%;
+      color: var(--text-primary);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .mode-card:active {
+      transform: scale(0.97);
+    }
+
+    .mode-card-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .mode-card-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: transparent;
+    }
+
+    .mode-card-eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    .mode-card-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 2px;
+      pointer-events: none;
+    }
+
+    /* Active states for mode cards */
+    .mode-card.active-calendar {
+      border-color: var(--red);
+      background-color: rgba(255, 69, 58, 0.10);
+      box-shadow: 0 0 18px rgba(255, 69, 58, 0.16);
+    }
+
+    .mode-card.active-calendar .mode-card-eyebrow {
+      color: var(--red);
+    }
+
+    .mode-card.active-calendar .mode-card-dot {
+      background-color: var(--red);
+    }
+
+    .mode-card.active-always {
+      border-color: var(--amber);
+      background-color: rgba(245, 158, 11, 0.10);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.18);
+    }
+
+    .mode-card.active-always .mode-card-eyebrow {
+      color: var(--amber);
+    }
+
+    .mode-card.active-always .mode-card-dot {
+      background-color: var(--amber);
+    }
+
+    /* ============================
+       FIXED BOTTOM NAVIGATION BAR
+       ============================ */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(var(--nav-height) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background-color: rgba(14, 14, 16, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      z-index: 40;
+    }
+
+    .bottom-nav-inner {
+      width: 100%;
+      max-width: 480px;
+      height: var(--nav-height);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .nav-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      transition: color 0.15s ease;
+    }
+
+    .nav-tab.active {
+      color: var(--text-primary);
+    }
+
+    .nav-tab svg {
+      pointer-events: none;
+    }
+
+    /* ============================
+       ADD TASK MODAL
+       ============================ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+      padding-bottom: calc(var(--safe-bottom) + 16px);
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 448px;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .text-input {
+      width: 100%;
+      background-color: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text-primary);
+      font-size: 16px; /* Prevents iOS zoom */
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--amber);
+    }
+
+    .seg-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .seg-btn {
+      padding: 10px 8px;
+      border-radius: 12px;
+      background-color: var(--surface-1);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .seg-btn.active {
+      background-color: var(--text-primary);
+      border-color: var(--text-primary);
+      color: #000000;
+    }
+
+    .weekday-picker {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .wd-btn {
+      height: 36px;
+      border-radius: 10px;
+      background-color: var(--surface-1);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .wd-btn.active {
+      background-color: var(--red);
+      border-color: var(--red);
+      color: #ffffff;
+    }
+
+    .modal-submit-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 14px;
+      background-color: var(--text-primary);
+      color: #000000;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: calc(var(--safe-top) + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background-color: #1c1c1e;
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 80;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Toast -->
+    <div id="toast" class="toast">Rank Up!</div>
+
+    <!-- ============================
+         PAGE 1: HOME
+         ============================ -->
+    <main id="page-home" class="page">
+      <header class="home-header">
+        <div class="home-header-left">
+          <div class="progress-ring-wrap">
+            <svg width="48" height="48" viewBox="0 0 48 48">
+              <circle cx="24" cy="24" r="20" fill="none" stroke="#2c2c2e" stroke-width="4" />
+              <circle id="progress-ring-circle" cx="24" cy="24" r="20" fill="none" stroke="#30d158" stroke-width="4"
+                stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="125.66"
+                transform="rotate(-90 24 24)" style="transition: stroke-dashoffset 0.25s ease;" />
+            </svg>
+            <div id="progress-ring-text" class="progress-ring-text">0%</div>
+          </div>
+          <div class="date-title-group">
+            <h1 id="home-date-title" class="date-title">Thursday, Dec 31</h1>
+            <div class="date-subtitle-row">
+              <span id="home-tasks-summary" class="date-subtitle">0/0 done</span>
+              <span class="xp-pill"><span class="xp-dot"></span><span id="home-xp-badge">0 XP</span></span>
+            </div>
+          </div>
+        </div>
+        <button id="btn-open-add-modal" class="primary-pill-btn" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          Add
+        </button>
+      </header>
+
+      <!-- Collapsible Sections -->
+      <section class="sections-stack" id="home-sections">
+        <div class="task-section" data-period="morning">
+          <button class="section-header" type="button" data-toggle-section="morning">
+            <div class="section-header-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v3M4.93 4.93l2.12 2.12M2 12h3M19 12h3M16.95 7.05l2.12-2.12" />
+                <path d="M7 16a5 5 0 0 1 10 0" />
+                <line x1="3" y1="20" x2="21" y2="20" />
+              </svg>
+              <span class="section-title">Morning</span>
+              <span id="count-morning" class="section-count">0/0</span>
+            </div>
+            <svg class="section-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div id="list-morning" class="task-list"></div>
+        </div>
+
+        <div class="task-section" data-period="afternoon">
+          <button class="section-header" type="button" data-toggle-section="afternoon">
+            <div class="section-header-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+              </svg>
+              <span class="section-title">Afternoon</span>
+              <span id="count-afternoon" class="section-count">0/0</span>
+            </div>
+            <svg class="section-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div id="list-afternoon" class="task-list"></div>
+        </div>
+
+        <div class="task-section" data-period="evening">
+          <button class="section-header" type="button" data-toggle-section="evening">
+            <div class="section-header-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#bf5af2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+              <span class="section-title">Evening</span>
+              <span id="count-evening" class="section-count">0/0</span>
+            </div>
+            <svg class="section-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div id="list-evening" class="task-list"></div>
+        </div>
+      </section>
+
+      <!-- Dark iOS-style Calendar Widget (Home) -->
+      <section class="calendar-card" aria-label="Home calendar">
+        <div class="calendar-header">
+          <div>
+            <span id="home-cal-month" class="calendar-month-label">DECEMBER</span>
+            <span id="home-cal-year" class="calendar-year-label">2026</span>
+          </div>
+          <div class="calendar-nav">
+            <button id="home-cal-prev" class="calendar-nav-btn" type="button" aria-label="Previous month">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </button>
+            <button id="home-cal-next" class="calendar-nav-btn" type="button" aria-label="Next month">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="calendar-weekdays">
+          <span class="calendar-weekday">M</span>
+          <span class="calendar-weekday">T</span>
+          <span class="calendar-weekday">W</span>
+          <span class="calendar-weekday">T</span>
+          <span class="calendar-weekday">F</span>
+          <span class="calendar-weekday weekend">S</span>
+          <span class="calendar-weekday weekend">S</span>
+        </div>
+        <div id="home-cal-grid" class="calendar-grid"></div>
+      </section>
+    </main>
+
+    <!-- ============================
+         PAGE 2: RANKED (RANK LADDER)
+         ============================ -->
+    <main id="page-ranked" class="page hidden">
+      <header class="subpage-header">
+        <button id="btn-ranked-back" class="icon-btn" type="button" aria-label="Back to Home">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <h1 class="subpage-title">RANK LADDER</h1>
+        <div style="width: 36px; height: 36px;"></div>
+      </header>
+
+      <section class="xp-summary-card">
+        <div class="xp-summary-top">
+          <div>
+            <div class="xp-total-label">Total XP</div>
+            <div id="ranked-xp-value" class="xp-total-value">0 <span>XP</span></div>
+          </div>
+          <div id="ranked-next-info" class="xp-next-label">500 XP to Silver</div>
+        </div>
+        <div class="xp-progress-track">
+          <div id="ranked-progress-fill" class="xp-progress-fill"></div>
+        </div>
+      </section>
+
+      <section class="rank-ladder" id="rank-ladder-list">
+        <div class="rank-ladder-line"></div>
+        <!-- Rank cards injected via JS -->
+      </section>
+    </main>
+
+    <!-- ============================
+         PAGE 3: NOTES
+         ============================ -->
+    <main id="page-notes" class="page hidden">
+      <header class="notes-header">
+        <div class="notes-title-group">
+          <h1 class="subpage-title">NOTES</h1>
+          <div id="notes-subtitle" class="notes-subtitle">Thursday, December 31</div>
+        </div>
+        <span id="notes-saved-badge" class="saved-badge">Saved</span>
+      </header>
+
+      <section class="notes-editor-card">
+        <textarea id="notes-textarea" class="notes-textarea" placeholder="Write anything for this day..." aria-label="Notes"></textarea>
+      </section>
+
+      <!-- Side-by-side 2-column Mode Selector Grid -->
+      <section class="notes-mode-grid">
+        <button id="btn-mode-calendar" class="mode-card active-calendar" type="button">
+          <div class="mode-card-top">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff453a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="3" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            <span class="mode-card-dot"></span>
+          </div>
+          <div>
+            <div id="notes-mode-month" class="mode-card-eyebrow">DECEMBER</div>
+            <div class="mode-card-label">Calendar</div>
+          </div>
+        </button>
+
+        <button id="btn-mode-always" class="mode-card" type="button">
+          <div class="mode-card-top">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z" />
+            </svg>
+            <span class="mode-card-dot"></span>
+          </div>
+          <div>
+            <div class="mode-card-eyebrow">PINNED</div>
+            <div class="mode-card-label">Always Mode</div>
+          </div>
+        </button>
+      </section>
+
+      <!-- Dark iOS-style Calendar Widget (Notes) -->
+      <section id="notes-calendar-card" class="calendar-card" aria-label="Notes calendar">
+        <div class="calendar-header">
+          <div>
+            <span id="notes-cal-month" class="calendar-month-label">DECEMBER</span>
+            <span id="notes-cal-year" class="calendar-year-label">2026</span>
+          </div>
+          <div class="calendar-nav">
+            <button id="notes-cal-prev" class="calendar-nav-btn" type="button" aria-label="Previous month">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </button>
+            <button id="notes-cal-next" class="calendar-nav-btn" type="button" aria-label="Next month">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="calendar-weekdays">
+          <span class="calendar-weekday">M</span>
+          <span class="calendar-weekday">T</span>
+          <span class="calendar-weekday">W</span>
+          <span class="calendar-weekday">T</span>
+          <span class="calendar-weekday">F</span>
+          <span class="calendar-weekday weekend">S</span>
+          <span class="calendar-weekday weekend">S</span>
+        </div>
+        <div id="notes-cal-grid" class="calendar-grid"></div>
+      </section>
+    </main>
+
+    <!-- ============================
+         FIXED BOTTOM NAVIGATION BAR
+         ============================ -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <div class="bottom-nav-inner">
+        <button class="nav-tab active" data-tab="home" type="button">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1v-9.5z" />
+          </svg>
+          <span>Home</span>
+        </button>
+
+        <button class="nav-tab" data-tab="ranked" type="button">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7l3-7z" />
+          </svg>
+          <span>Ranked</span>
+        </button>
+
+        <button class="nav-tab" data-tab="notes" type="button">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="8" y1="13" x2="16" y2="13" />
+            <line x1="8" y1="17" x2="13" y2="17" />
+          </svg>
+          <span>Notes</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ============================
+         ADD TASK MODAL
+         ============================ -->
+    <div id="add-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Add Task">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 class="modal-title">Add Task</h2>
+          <button id="btn-close-add-modal" class="icon-btn" type="button" aria-label="Close">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <div>
+          <label class="field-label" for="input-task-name">Task Name</label>
+          <input id="input-task-name" class="text-input" type="text" placeholder="e.g. Read 10 pages" maxlength="60" />
+        </div>
+
+        <div>
+          <span class="field-label">Time of Day</span>
+          <div class="seg-grid-3" id="period-selector">
+            <button type="button" class="seg-btn active" data-period="morning">Morning</button>
+            <button type="button" class="seg-btn" data-period="afternoon">Afternoon</button>
+            <button type="button" class="seg-btn" data-period="evening">Evening</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="field-label">Frequency</span>
+          <div class="seg-grid-3" id="freq-selector">
+            <button type="button" class="seg-btn active" data-freq="once">This Day</button>
+            <button type="button" class="seg-btn" data-freq="days">Weekdays</button>
+            <button type="button" class="seg-btn" data-freq="daily">Every Day</button>
+          </div>
+          <div id="weekday-picker" class="weekday-picker hidden">
+            <button type="button" class="wd-btn" data-day="1">M</button>
+            <button type="button" class="wd-btn" data-day="2">T</button>
+            <button type="button" class="wd-btn" data-day="3">W</button>
+            <button type="button" class="wd-btn" data-day="4">T</button>
+            <button type="button" class="wd-btn" data-day="5">F</button>
+            <button type="button" class="wd-btn" data-day="6">S</button>
+            <button type="button" class="wd-btn" data-day="0">S</button>
+          </div>
+        </div>
+
+        <button id="btn-save-task" class="modal-submit-btn" type="button">Save Task</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'critique_ai_v4';
+      const NOTES_BY_DAY_KEY = 'critique_ai_notes_by_day';
+      const NOTES_ALWAYS_KEY = 'critique_ai_notes_always';
+      const XP_PER_TASK = 10;
+
+      const MONTHS_UPPER = [
+        'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE',
+        'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'
+      ];
+      const MONTHS_TITLE = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+      const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const WEEKDAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+      const RANKS = [
+        {
+          id: 'titan',
+          name: 'Titan',
+          xp: 15000,
+          desc: 'Compounding mastery.',
+          dotColor: '#38bdf8',
+          svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2L20 7v10l-8 5-8-5V7l8-5z" stroke="#38bdf8" stroke-width="2" fill="rgba(56,189,248,0.18)"/><circle cx="12" cy="12" r="3" fill="#38bdf8"/></svg>'
+        },
+        {
+          id: 'prime',
+          name: 'Prime',
+          xp: 9000,
+          desc: 'Habits drive culture.',
+          dotColor: '#fb7185',
+          svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><polygon points="12 2 21 9 18 20 6 20 3 9" stroke="#fb7185" stroke-width="2" fill="rgba(251,113,133,0.16)"/><circle cx="12" cy="12" r="2.5" fill="#fb7185"/></svg>'
+        },
+        {
+          id: 'elite',
+          name: 'Elite',
+          xp: 5000,
+          desc: 'Consistent execution.',
+          dotColor: '#f59e0b',
+          svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3l3 6 6 1-4.5 4.2L17.8 20 12 17l-5.8 3 1.3-5.8L3 10l6-1 3-6z" stroke="#f59e0b" stroke-width="1.8" fill="rgba(245,158,11,0.18)"/></svg>'
+        },
+        {
+          id: 'pro',
+          name: 'Pro',
+          xp: 2500,
+          desc: 'Precision mode on.',
+          dotColor: '#bf5af2',
+          svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="#bf5af2" stroke-width="2" fill="rgba(191,90,242,0.14)"/><path d="M12 7v10M7 12h10" stroke="#bf5af2" stroke-width="2" stroke-linecap="round"/></svg>'
+        },
+        {
+          id: 'gold',
+          name: 'Gold',
+          xp: 1200,
+          desc: 'Systems clicking.',
+          dotColor: '#facc15',
+          svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="5" y="5" width="14" height="14" rx="3" transform="rotate(45 12 12)" stroke="#facc15" stroke-width="2" fill="rgba(250,204,21,0.14)"/><circle cx="12" cy="12" r="2.2" fill="#facc15"/></svg>'
+        },
+        {
+          id: 'silver',
+          name: 'Silver',
+          xp: 500,
+          desc: 'Momentum building.',
+          dotColor: '#d1d5db',
+          svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="#d1d5db" stroke-width="2" fill="rgba(209,213,219,0.12)"/><path d="M12 8l1.6 3.2L17 12l-3.4.8L12 16l-1.6-3.2L7 12l3.4-.8L12 8z" fill="#d1d5db"/></svg>'
+        },
+        {
+          id: 'bronze',
+          name: 'Bronze',
+          xp: 0,
+          desc: 'Starting line.',
+          dotColor: '#cd7f32',
+          svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v6c0 4.5-3.4 7.5-8 8.8C7.4 20.5 4 17.5 4 13V7l8-4z" stroke="#cd7f32" stroke-width="2" fill="rgba(205,127,50,0.16)"/></svg>'
+        }
+      ];
+
+      // Helpers
+      function formatDateKey(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function createDefaultState() {
+        return {
+          xp: 0,
+          tasks: [
+            { id: 't1', name: 'Make the bed', period: 'morning', freq: 'daily', days: [0, 1, 2, 3, 4, 5, 6], date: null },
+            { id: 't2', name: '20 min walk', period: 'afternoon', freq: 'days', days: [1, 3, 5], date: null },
+            { id: 't3', name: 'Put phone away before bed', period: 'evening', freq: 'daily', days: [0, 1, 2, 3, 4, 5, 6], date: null }
+          ],
+          completions: {}
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.tasks)) return createDefaultState();
+          return {
+            xp: typeof parsed.xp === 'number' ? Math.max(0, parsed.xp) : 0,
+            tasks: parsed.tasks,
+            completions: parsed.completions || {}
+          };
+        } catch (err) {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Ignore quota issues
+        }
+      }
+
+      function loadNotesByDay() {
+        try {
+          const raw = localStorage.getItem(NOTES_BY_DAY_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (err) {
+          return {};
+        }
+      }
+
+      function saveNotesByDay() {
+        try {
+          localStorage.setItem(NOTES_BY_DAY_KEY, JSON.stringify(notesByDay));
+        } catch (err) {
+          // Ignore quota issues
+        }
+      }
+
+      function loadAlwaysNote() {
+        try {
+          return localStorage.getItem(NOTES_ALWAYS_KEY) || '';
+        } catch (err) {
+          return '';
+        }
+      }
+
+      function saveAlwaysNote(text) {
+        try {
+          localStorage.setItem(NOTES_ALWAYS_KEY, text);
+        } catch (err) {
+          // Ignore quota issues
+        }
+      }
+
+      function getCurrentRank(xp) {
+        for (let i = 0; i < RANKS.length; i++) {
+          if (xp >= RANKS[i].xp) return RANKS[i];
+        }
+        return RANKS[RANKS.length - 1];
+      }
+
+      // Cool, tight, short Web Audio API rank-up sound
+      function playRankUpSound() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+
+          const freqs = [220, 329.63, 440, 659.25];
+          freqs.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = idx === freqs.length - 1 ? 'triangle' : 'sawtooth';
+            const start = now + idx * 0.055;
+            osc.frequency.setValueAtTime(freq, start);
+            osc.frequency.exponentialRampToValueAtTime(freq * 1.04, start + 0.14);
+
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.linearRampToValueAtTime(idx === freqs.length - 1 ? 0.14 : 0.06, start + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.24);
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(1600, start);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.26);
+          });
+        } catch (err) {
+          // Ignore audio errors
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('show');
+        }, 2000);
+      }
+
+      // App State
+      let state = loadState();
+      let notesByDay = loadNotesByDay();
+      let alwaysNote = loadAlwaysNote();
+      let activeTab = 'home';
+      let notesMode = 'calendar';
+
+      const today = new Date();
+      let selectedDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      let homeViewYear = selectedDate.getFullYear();
+      let homeViewMonth = selectedDate.getMonth();
+
+      let notesSelectedDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      let notesViewYear = notesSelectedDate.getFullYear();
+      let notesViewMonth = notesSelectedDate.getMonth();
+
+      // Modal form state
+      let modalPeriod = 'morning';
+      let modalFreq = 'once';
+      let modalWeekdays = [1, 3, 5];
+
+      function taskAppliesToDate(task, dateObj) {
+        if (task.freq === 'daily') return true;
+        if (task.freq === 'once') return task.date === formatDateKey(dateObj);
+        if (task.freq === 'days') return Array.isArray(task.days) && task.days.includes(dateObj.getDay());
+        return false;
+      }
+
+      function getFreqLabel(task) {
+        if (task.freq === 'daily') return 'Every day';
+        if (task.freq === 'once') return 'This day only';
+        if (task.freq === 'days' && Array.isArray(task.days)) {
+          const ordered = [1, 2, 3, 4, 5, 6, 0].filter(d => task.days.includes(d));
+          return ordered.map(d => WEEKDAYS_SHORT[d]).join(', ');
+        }
+        return '';
+      }
+
+      function renderHome() {
+        const dateKey = formatDateKey(selectedDate);
+        const dayDoneMap = state.completions[dateKey] || {};
+
+        document.getElementById('home-date-title').textContent =
+          `${WEEKDAYS_LONG[selectedDate.getDay()]}, ${MONTHS_SHORT[selectedDate.getMonth()]} ${selectedDate.getDate()}`;
+        document.getElementById('home-xp-badge').textContent = `${state.xp.toLocaleString()} XP`;
+
+        const periods = ['morning', 'afternoon', 'evening'];
+        let totalCount = 0;
+        let doneCount = 0;
+
+        periods.forEach(period => {
+          const listEl = document.getElementById(`list-${period}`);
+          const countEl = document.getElementById(`count-${period}`);
+          const tasks = state.tasks.filter(t => t.period === period && taskAppliesToDate(t, selectedDate));
+
+          let periodDone = 0;
+          listEl.innerHTML = '';
+
+          if (tasks.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'empty-tasks-msg';
+            empty.textContent = 'No tasks scheduled';
+            listEl.appendChild(empty);
+          } else {
+            tasks.forEach(task => {
+              const isDone = Boolean(dayDoneMap[task.id]);
+              if (isDone) periodDone++;
+
+              const row = document.createElement('div');
+              row.className = `task-row${isDone ? ' done' : ''}`;
+
+              const toggleBtn = document.createElement('button');
+              toggleBtn.type = 'button';
+              toggleBtn.className = 'task-toggle-btn';
+              toggleBtn.innerHTML = `
+                <span class="task-checkbox">
+                  ${isDone ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                </span>
+                <span class="task-info">
+                  <div class="task-name">${escapeHtml(task.name)}</div>
+                  <div class="task-meta">${escapeHtml(getFreqLabel(task))}</div>
+                </span>
+              `;
+              toggleBtn.addEventListener('click', () => toggleTask(task.id, dateKey));
+
+              const delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.className = 'task-delete-btn';
+              delBtn.setAttribute('aria-label', `Delete ${task.name}`);
+              delBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+              delBtn.addEventListener('click', () => {
+                if (navigator.vibrate) navigator.vibrate(40);
+                deleteTask(task.id);
+              });
+
+              row.appendChild(toggleBtn);
+              row.appendChild(delBtn);
+              listEl.appendChild(row);
+            });
+          }
+
+          countEl.textContent = `${periodDone}/${tasks.length}`;
+          totalCount += tasks.length;
+          doneCount += periodDone;
+        });
+
+        document.getElementById('home-tasks-summary').textContent = `${doneCount}/${totalCount} done`;
+        const pct = totalCount === 0 ? 0 : Math.round((doneCount / totalCount) * 100);
+        document.getElementById('progress-ring-text').textContent = `${pct}%`;
+        const circumference = 2 * Math.PI * 20;
+        const offset = circumference - (pct / 100) * circumference;
+        document.getElementById('progress-ring-circle').setAttribute('stroke-dashoffset', String(offset));
+
+        renderCalendar({
+          monthEl: document.getElementById('home-cal-month'),
+          yearEl: document.getElementById('home-cal-year'),
+          gridEl: document.getElementById('home-cal-grid'),
+          viewYear: homeViewYear,
+          viewMonth: homeViewMonth,
+          selected: selectedDate,
+          dotChecker: (key) => {
+            const map = state.completions[key];
+            return map && Object.values(map).some(Boolean);
+          },
+          dotClass: 'cal-dot',
+          onSelect: (newDate) => {
+            selectedDate = newDate;
+            renderHome();
+          }
+        });
+      }
+
+      function toggleTask(taskId, dateKey) {
+        if (!state.completions[dateKey]) state.completions[dateKey] = {};
+        const prevRank = getCurrentRank(state.xp);
+        const wasDone = Boolean(state.completions[dateKey][taskId]);
+
+        if (wasDone) {
+          delete state.completions[dateKey][taskId];
+          state.xp = Math.max(0, state.xp - XP_PER_TASK);
+        } else {
+          state.completions[dateKey][taskId] = true;
+          state.xp += XP_PER_TASK;
+        }
+
+        const newRank = getCurrentRank(state.xp);
+        saveState();
+        renderHome();
+        renderRanked();
+
+        if (!wasDone && newRank.xp > prevRank.xp) {
+          playRankUpSound();
+          if (navigator.vibrate) navigator.vibrate([40, 30, 80]);
+          showToast(`Rank Up! ${newRank.name}`);
+        }
+      }
+
+      function deleteTask(taskId) {
+        state.tasks = state.tasks.filter(t => t.id !== taskId);
+        Object.keys(state.completions).forEach(k => {
+          if (state.completions[k] && state.completions[k][taskId]) {
+            delete state.completions[k][taskId];
+          }
+        });
+        saveState();
+        renderHome();
+      }
+
+      function renderCalendar({ monthEl, yearEl, gridEl, viewYear, viewMonth, selected, dotChecker, dotClass, onSelect }) {
+        monthEl.textContent = MONTHS_UPPER[viewMonth];
+        yearEl.textContent = String(viewYear);
+        gridEl.innerHTML = '';
+
+        const firstDay = new Date(viewYear, viewMonth, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        const todayKey = formatDateKey(today);
+        const selectedKey = formatDateKey(selected);
+
+        for (let i = 0; i < startOffset; i++) {
+          const empty = document.createElement('button');
+          empty.type = 'button';
+          empty.className = 'calendar-day-btn empty';
+          gridEl.appendChild(empty);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const cellDate = new Date(viewYear, viewMonth, day);
+          const key = formatDateKey(cellDate);
+          const dow = cellDate.getDay();
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'calendar-day-btn';
+          if (dow === 0 || dow === 6) btn.classList.add('weekend');
+          if (key === todayKey) btn.classList.add('today');
+          if (key === selectedKey) btn.classList.add('selected');
+          btn.textContent = String(day);
+
+          if (dotChecker(key)) {
+            const dot = document.createElement('span');
+            dot.className = dotClass;
+            btn.appendChild(dot);
+          }
+
+          btn.addEventListener('click', () => onSelect(cellDate));
+          gridEl.appendChild(btn);
+        }
+      }
+
+      function renderRanked() {
+        const xp = state.xp;
+        const currentRank = getCurrentRank(xp);
+        const currentIndex = RANKS.findIndex(r => r.id === currentRank.id);
+        const nextRank = currentIndex > 0 ? RANKS[currentIndex - 1] : null;
+
+        document.getElementById('ranked-xp-value').innerHTML = `${xp.toLocaleString()} <span>XP</span>`;
+
+        if (nextRank) {
+          const remaining = Math.max(0, nextRank.xp - xp);
+          document.getElementById('ranked-next-info').textContent = `${remaining.toLocaleString()} XP to ${nextRank.name}`;
+          const span = nextRank.xp - currentRank.xp;
+          const pct = Math.min(100, Math.max(0, ((xp - currentRank.xp) / span) * 100));
+          document.getElementById('ranked-progress-fill').style.width = `${pct}%`;
+        } else {
+          document.getElementById('ranked-next-info').textContent = 'Max Rank Reached';
+          document.getElementById('ranked-progress-fill').style.width = '100%';
+        }
+
+        const listEl = document.getElementById('rank-ladder-list');
+        // Keep vertical connecting line
+        listEl.innerHTML = '<div class="rank-ladder-line"></div>';
+
+        RANKS.forEach((rank, idx) => {
+          const isCurrent = rank.id === currentRank.id;
+          const isCleared = idx > currentIndex;
+          const status = isCurrent ? 'Active' : (isCleared ? 'Cleared' : 'Locked');
+          const statusClass = isCurrent ? 'active' : (isCleared ? 'cleared' : 'locked');
+
+          const card = document.createElement('div');
+          card.className = `rank-card ${statusClass}`;
+          card.innerHTML = `
+            <div class="rank-emblem-box">${rank.svg}</div>
+            <div class="rank-details">
+              <div class="rank-title-row">
+                <span class="rank-name">${rank.name}</span>
+                ${isCurrent ? '<span class="rank-current-tag">(Current)</span>' : ''}
+              </div>
+              <div class="rank-desc">${rank.desc}</div>
+              <div class="rank-xp-row">
+                <span class="rank-xp-dot" style="background-color:${rank.dotColor};"></span>
+                <span>${rank.xp.toLocaleString()} XP total</span>
+              </div>
+            </div>
+            <span class="rank-badge ${statusClass}">${status}</span>
+          `;
+          listEl.appendChild(card);
+        });
+      }
+
+      function renderNotes() {
+        const isAlways = notesMode === 'always';
+        const subtitle = document.getElementById('notes-subtitle');
+        const textarea = document.getElementById('notes-textarea');
+        const calCard = document.getElementById('notes-calendar-card');
+        const btnCal = document.getElementById('btn-mode-calendar');
+        const btnAlways = document.getElementById('btn-mode-always');
+        const modeMonth = document.getElementById('notes-mode-month');
+
+        modeMonth.textContent = MONTHS_UPPER[notesViewMonth];
+
+        btnCal.className = `mode-card${!isAlways ? ' active-calendar' : ''}`;
+        btnAlways.className = `mode-card${isAlways ? ' active-always' : ''}`;
+
+        if (isAlways) {
+          subtitle.textContent = 'Always Mode — Pinned';
+          textarea.placeholder = 'Write your always-visible pinned note...';
+          calCard.classList.add('hidden');
+          if (textarea.value !== alwaysNote) textarea.value = alwaysNote;
+        } else {
+          subtitle.textContent = `${WEEKDAYS_LONG[notesSelectedDate.getDay()]}, ${MONTHS_TITLE[notesSelectedDate.getMonth()]} ${notesSelectedDate.getDate()}`;
+          textarea.placeholder = 'Write anything for this day...';
+          calCard.classList.remove('hidden');
+          const key = formatDateKey(notesSelectedDate);
+          const text = notesByDay[key] || '';
+          if (textarea.value !== text) textarea.value = text;
+
+          renderCalendar({
+            monthEl: document.getElementById('notes-cal-month'),
+            yearEl: document.getElementById('notes-cal-year'),
+            gridEl: document.getElementById('notes-cal-grid'),
+            viewYear: notesViewYear,
+            viewMonth: notesViewMonth,
+            selected: notesSelectedDate,
+            dotChecker: (k) => Boolean(notesByDay[k] && notesByDay[k].trim().length > 0),
+            dotClass: 'cal-dot note-dot',
+            onSelect: (newDate) => {
+              notesSelectedDate = newDate;
+              renderNotes();
+            }
+          });
+        }
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        document.getElementById('page-home').classList.toggle('hidden', tab !== 'home');
+        document.getElementById('page-ranked').classList.toggle('hidden', tab !== 'ranked');
+        document.getElementById('page-notes').classList.toggle('hidden', tab !== 'notes');
+
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
+
+        if (tab === 'home') renderHome();
+        if (tab === 'ranked') renderRanked();
+        if (tab === 'notes') renderNotes();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Wire Navigation Tabs
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('btn-ranked-back').addEventListener('click', () => switchTab('home'));
+
+      // Wire Collapsible Sections
+      document.querySelectorAll('[data-toggle-section]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const section = btn.closest('.task-section');
+          if (section) section.classList.toggle('collapsed');
+        });
+      });
+
+      // Wire Calendar Navigation (Home)
+      document.getElementById('home-cal-prev').addEventListener('click', () => {
+        homeViewMonth--;
+        if (homeViewMonth < 0) {
+          homeViewMonth = 11;
+          homeViewYear--;
+        }
+        renderHome();
+      });
+
+      document.getElementById('home-cal-next').addEventListener('click', () => {
+        homeViewMonth++;
+        if (homeViewMonth > 11) {
+          homeViewMonth = 0;
+          homeViewYear++;
+        }
+        renderHome();
+      });
+
+      // Wire Calendar Navigation (Notes)
+      document.getElementById('notes-cal-prev').addEventListener('click', () => {
+        notesViewMonth--;
+        if (notesViewMonth < 0) {
+          notesViewMonth = 11;
+          notesViewYear--;
+        }
+        renderNotes();
+      });
+
+      document.getElementById('notes-cal-next').addEventListener('click', () => {
+        notesViewMonth++;
+        if (notesViewMonth > 11) {
+          notesViewMonth = 0;
+          notesViewYear++;
+        }
+        renderNotes();
+      });
+
+      // Wire Notes Mode Cards
+      document.getElementById('btn-mode-calendar').addEventListener('click', () => {
+        notesMode = 'calendar';
+        renderNotes();
+      });
+
+      document.getElementById('btn-mode-always').addEventListener('click', () => {
+        notesMode = 'always';
+        renderNotes();
+      });
+
+      // Wire Notes Auto-Save
+      const notesTextarea = document.getElementById('notes-textarea');
+      const savedBadge = document.getElementById('notes-saved-badge');
+      let saveTimer = null;
+
+      notesTextarea.addEventListener('input', () => {
+        savedBadge.textContent = 'Saving...';
+        const val = notesTextarea.value;
+        if (notesMode === 'always') {
+          alwaysNote = val;
+          saveAlwaysNote(alwaysNote);
+        } else {
+          const key = formatDateKey(notesSelectedDate);
+          if (val.trim().length > 0) {
+            notesByDay[key] = val;
+          } else {
+            delete notesByDay[key];
+          }
+          saveNotesByDay();
+          renderCalendar({
+            monthEl: document.getElementById('notes-cal-month'),
+            yearEl: document.getElementById('notes-cal-year'),
+            gridEl: document.getElementById('notes-cal-grid'),
+            viewYear: notesViewYear,
+            viewMonth: notesViewMonth,
+            selected: notesSelectedDate,
+            dotChecker: (k) => Boolean(notesByDay[k] && notesByDay[k].trim().length > 0),
+            dotClass: 'cal-dot note-dot',
+            onSelect: (newDate) => {
+              notesSelectedDate = newDate;
+              renderNotes();
+            }
+          });
+        }
+        if (saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          savedBadge.textContent = 'Saved';
+        }, 250);
+      });
+
+      // Wire Add Task Modal
+      const addModal = document.getElementById('add-modal');
+      const inputTaskName = document.getElementById('input-task-name');
+      const weekdayPicker = document.getElementById('weekday-picker');
+
+      function openModal() {
+        inputTaskName.value = '';
+        modalPeriod = 'morning';
+        modalFreq = 'once';
+        modalWeekdays = [selectedDate.getDay()];
+        syncModalButtons();
+        addModal.classList.remove('hidden');
+      }
+
+      function closeModal() {
+        addModal.classList.add('hidden');
+      }
+
+      function syncModalButtons() {
+        document.querySelectorAll('#period-selector .seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.period === modalPeriod);
+        });
+        document.querySelectorAll('#freq-selector .seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.freq === modalFreq);
+        });
+        weekdayPicker.classList.toggle('hidden', modalFreq !== 'days');
+        document.querySelectorAll('#weekday-picker .wd-btn').forEach(btn => {
+          btn.classList.toggle('active', modalWeekdays.includes(Number(btn.dataset.day)));
+        });
+      }
+
+      document.getElementById('btn-open-add-modal').addEventListener('click', openModal);
+      document.getElementById('btn-close-add-modal').addEventListener('click', closeModal);
+      addModal.addEventListener('click', (e) => {
+        if (e.target === addModal) closeModal();
+      });
+
+      document.querySelectorAll('#period-selector .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          modalPeriod = btn.dataset.period;
+          syncModalButtons();
+        });
+      });
+
+      document.querySelectorAll('#freq-selector .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          modalFreq = btn.dataset.freq;
+          syncModalButtons();
+        });
+      });
+
+      document.querySelectorAll('#weekday-picker .wd-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = Number(btn.dataset.day);
+          if (modalWeekdays.includes(d)) {
+            if (modalWeekdays.length > 1) {
+              modalWeekdays = modalWeekdays.filter(x => x !== d);
+            }
+          } else {
+            modalWeekdays.push(d);
+          }
+          syncModalButtons();
+        });
+      });
+
+      document.getElementById('btn-save-task').addEventListener('click', () => {
+        const name = inputTaskName.value.trim();
+        if (!name) {
+          inputTaskName.focus();
+          return;
+        }
+        const newTask = {
+          id: 't_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          name,
+          period: modalPeriod,
+          freq: modalFreq,
+          days: modalFreq === 'days' ? [...modalWeekdays] : [0, 1, 2, 3, 4, 5, 6],
+          date: modalFreq === 'once' ? formatDateKey(selectedDate) : null
+        };
+        state.tasks.push(newTask);
+        saveState();
+        closeModal();
+        renderHome();
+      });
+
+      // Prevent iOS pinch-to-zoom & double-tap zoom
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(evt => {
+        document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
+      });
+
+      let lastTouchEnd = 0;
+      document.addEventListener('touchend', (e) => {
+        const now = Date.now();
+        if (now - lastTouchEnd <= 300) {
+          e.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, { passive: false });
+
+      // Initial render
+      renderHome();
+      renderRanked();
+      renderNotes();
+    })();
+  </script>
+</body>
+</html>
